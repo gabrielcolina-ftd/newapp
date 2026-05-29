@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Espacio-Venta - NewApp</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- SheetJS -->
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1>Espacio‑Venta — Importa tu Excel</h1>
+      <div class="file-group">
+        <label class="file-label">Archivo principal<input id="fileInput" type="file" accept=".xlsx,.xls" /></label>
+      </div>
+    </div>
+    <div class="progress-wrapper" id="progressWrapper" hidden>
+      <div class="progress-bar" id="progressBar"></div>
+      <span id="progressText">Esperando archivo...</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <aside class="sidebar">
+      <div class="panel">
+        <label>Filtrar División</label>
+        <select id="divisionSelect"><option value="All">Todas</option></select>
+      </div>
+      <div class="panel">
+        <label>Filtrar Ciudad</label>
+        <select id="citySelect"><option value="All">Todas</option></select>
+      </div>
+      <div class="panel">
+        <label>Filtrar Tienda</label>
+        <select id="storeSelect"><option value="All">Todas</option></select>
+      </div>
+      <div class="panel small" id="metersNotice" style="display:none;">
+        <strong>Nota:</strong> No se detectó columna de metros. Algunas métricas (USD/m, cuadrantes) requieren `METROS_LINEALES`, `METROS`, `TAMAÑO` o `M2`.
+      </div>
+    </aside>
+
+    <section class="mainarea">
+      <div class="kpi-row" id="kpis">
+        <!-- KPI cards inserted here -->
+      </div>
+
+      <div class="visual-row">
+        <div class="card chart">
+          <canvas id="scatterChart"></canvas>
+        </div>
+        <div class="card table">
+          <div class="table-header">
+            <input id="searchInput" placeholder="Filtrar..." />
+          </div>
+          <div class="table-body" id="tableBody">
+            <!-- table rows inserted here -->
+          </div>
+        </div>
+      </div>
+
+      <div id="insights" class="card insights"></div>
+    </section>
+  </main>
+
+  <footer class="footer">Abre el archivo Excel para comenzar.</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
