@@ -1,3 +1,5 @@
+// worker.js - ejecuta el procesamiento pesado de Excel en un hilo separado.
+// Este worker recibe el archivo, lo parsea con SheetJS y agrega datos por tienda.
 importScripts('https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js');
 
 function normalizeKey(value) {
@@ -101,6 +103,7 @@ onmessage = async (event) => {
 
     postMessage({ type: 'done', stores });
   } catch (error) {
+    console.error('Worker error:', error);
     postMessage({ type: 'error', error: String(error) });
   }
 };

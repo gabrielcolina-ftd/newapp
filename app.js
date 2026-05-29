@@ -1,6 +1,8 @@
 // app.js - procesado en Worker para archivos grandes de Excel
+// Este archivo controla la UI, la carga del archivo, la inicialización del worker y el render de resultados.
 
 const fmtUSD = (v) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(v);
+// Elementos de la página
 const chartCanvas = document.getElementById('scatterChart');
 const fileInput = document.getElementById('fileInput');
 const divisionSelect = document.getElementById('divisionSelect');
@@ -42,7 +44,10 @@ function hideProgress() {
 }
 
 async function createWorker() {
+  // Si la app se abre como archivo local (file://), el navegador puede bloquear directamente la carga del worker.
+  // En ese caso cargamos el script como texto y creamos un blob para evitar problemas de CORS.
   if (window.location.protocol === 'file:') {
+    console.debug('Creando worker desde file:// usando fetch y Blob');
     const response = await fetch('worker.js');
     if (!response.ok) {
       throw new Error(`No se pudo cargar worker.js (${response.status} ${response.statusText})`);
@@ -51,17 +56,22 @@ async function createWorker() {
     const blob = new Blob([source], { type: 'application/javascript' });
     return new Worker(URL.createObjectURL(blob));
   }
+
+  console.debug('Creando worker directamente desde worker.js');
   return new Worker('worker.js');
 }
 
 function attachWorkerHandlers(worker) {
+  // Maneja los mensajes del worker para mostrar progreso, resultados o errores.
   worker.onmessage = (event) => {
     const { type, processed, stores: resultStores, error } = event.data;
     if (type === 'progress') {
+      console.debug(`Worker progreso: ${processed} filas procesadas`);
       showProgress(`Procesando ${processed.toLocaleString()} filas...`, 75);
       return;
     }
     if (type === 'done') {
+      console.info('Procesamiento completado correctamente.');
       stores = resultStores;
       divisionsBench = buildBenchmarkMap(stores);
       metersNotice.style.display = stores.some((s) => s.metros_total > 0) ? 'none' : 'block';
@@ -70,7 +80,9 @@ function attachWorkerHandlers(worker) {
       return;
     }
     if (type === 'error') {
+      console.error('Error en el worker:', error);
       hideProgress();
+      progressText.textContent = 'Error al procesar el archivo.';
       alert(`Error al procesar el archivo: ${error}`);
     }
   };
@@ -107,15 +119,22 @@ function buildBenchmarkMap(storeList) {
 async function startProcessingFile(file) {
   if (!file) return;
   lastMainFile = file;
+
+  console.info('Iniciando procesamiento de archivo:', file.name);
+  showProgress('Preparando worker...', 10);
+
   if (!currentWorker) {
     try {
       await initWorker();
     } catch (error) {
+      console.error('Fallo al inicializar el worker:', error);
+      progressText.textContent = 'No se pudo iniciar el worker.';
       alert(`No se pudo inicializar el worker: ${error.message}`);
       return;
     }
   }
-  showProgress('Iniciando procesamiento...', 5);
+
+  showProgress('Iniciando procesamiento...', 25);
   currentWorker.postMessage({ type: 'process', file });
 }
 
